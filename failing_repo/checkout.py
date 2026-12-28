@@ -1,3 +1,3 @@
-def final_total(prices, discount):
+def final_total(prices, discount=0):
     subtotal = sum(prices)
-    return round(subtotal - discount, 2)
+    return round(subtotal * (1 - discount), 2)
