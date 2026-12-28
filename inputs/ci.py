@@ -4,6 +4,9 @@ from agent.coder import llm
 from sandbox.e2b_runner import run_tests
 
 MAX_ATTEMPTS = 3
+has_tests = any(is_test_file(path) for path in repo_folder.rglob("*.py"))
+if not has_tests:
+    sys.exit("No tests found. Add a test, or use file mode for a crashing script.")
 
 def is_test_file(path):
     return "tests" in path.parts or path.name.startswith("test_") or path.name == "conftest.py"
