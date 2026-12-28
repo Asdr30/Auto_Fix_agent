@@ -1,0 +1,38 @@
+name: AutoFix
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  autofix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run tests
+        id: tests
+        continue-on-error: true
+        working-directory: failing_repo
+        run: python -m pytest -q
+      - name: Fix and open PR
+        if: steps.tests.outcome == 'failure'
+        shell: bash
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          E2B_API_KEY: ${{ secrets.E2B_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m inputs.ci failing_repo --write | tee "$RUNNER_TEMP/report.txt"
+          git config user.name "autofix-bot"
+          git config user.email "autofix-bot@users.noreply.github.com"
+          git checkout -b autofix/${{ github.run_id }}
+          git add failing_repo
+          git commit -m "AutoFix: repair failing tests"
+          git push origin HEAD
+          gh pr create --base main --head autofix/${{ github.run_id }} --title "AutoFix: repair failing tests" --body-file "$RUNNER_TEMP/report.txt"
