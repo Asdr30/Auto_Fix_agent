@@ -35,4 +35,5 @@ jobs:
           git add failing_repo
           git commit -m "AutoFix: repair failing tests"
           git push origin HEAD
-          gh pr create --base main --head autofix/${{ github.run_id }} --title "AutoFix: repair failing tests" --body-file "$RUNNER_TEMP/report.txt"
+          { echo '```diff'; cat "$RUNNER_TEMP/report.txt"; echo '```'; } > "$RUNNER_TEMP/body.md"
+          gh pr create --base main --head autofix/${{ github.run_id }} --title "AutoFix: repair failing tests" --body-file "$RUNNER_TEMP/body.md"
